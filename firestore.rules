@@ -1,0 +1,53 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---- Edit these two lines if needed ----
+    function isHost() { return signedIn() && request.auth.token.email in ['bharathwaaj.s2025@vitstudent.ac.in', 'bharathwaajsubramanian@gmail.com']; }
+    function inClub() { return request.auth.token.email.matches('.*@vitstudent[.]ac[.]in'); }
+    // -----------------------------------------
+
+    function signedIn() { return request.auth != null; }
+    function isMember() { return signedIn() && request.auth.token.email_verified == true && (inClub() || isHost()); }
+    function mine() { return request.resource.data.uid == request.auth.uid; }
+    function okText(n) { return request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= n; }
+    function okName() { return request.resource.data.name is string && request.resource.data.name.size() <= 80; }
+    function now() { return request.resource.data.at == request.time; }
+
+    match /shows/{id} {
+      allow read: if isMember();
+      allow write: if isHost();
+    }
+
+    match /episodes/{ep} {
+      allow read: if isMember();
+      allow write: if isHost();
+
+      match /chat/{id} {
+        allow read: if isMember();
+        allow create: if isMember() && mine() && okText(500) && okName() && now();
+        allow delete: if isHost();
+      }
+      match /qa/{id} {
+        allow read: if isMember();
+        allow create: if isMember() && mine() && okText(300) && okName() && now() && request.resource.data.done == false;
+        allow update, delete: if isHost();
+      }
+      match /polls/{id} {
+        allow read: if isMember();
+        allow write: if isHost();
+      }
+      match /reactions/{id} {
+        allow read: if isMember();
+        allow create: if isMember() && mine() && now() && request.resource.data.e in ['♥', '🔥', '👏', '😂'];
+        allow delete: if isHost();
+      }
+    }
+
+    // One doc per member: likes, follows, views, question upvotes, poll votes
+    match /fans/{uid} {
+      allow read: if isMember();
+      allow write: if isMember() && request.auth.uid == uid;
+    }
+  }
+}

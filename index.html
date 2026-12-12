@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IoThinc TV</title>
+<meta name="description" content="IoThinc club shows: live streams, replays, chat, Q&A and polls.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header><div class="wrap">
+  <div class="logo"><i></i><span id="sitename">IoThinc TV</span></div>
+  <span id="watching" class="pill" hidden></span>
+  <span id="status" class="muted"></span>
+  <span id="who" class="muted" hidden></span>
+  <button id="signout" hidden>Sign out</button>
+</div></header>
+
+<!-- Shown until a club member signs in -->
+<section id="gate" class="gate">
+  <div class="wrap">
+    <p class="kicker">Members only</p>
+    <h1>The club’s shows, live and on replay.</h1>
+    <p class="lead">Sign in with your VIT student Google account to watch, chat, ask questions and vote.</p>
+    <button id="signin" class="go big">Sign in with Google</button>
+    <p id="gatemsg" class="muted"></p>
+  </div>
+</section>
+
+<main class="wrap" id="app" hidden>
+  <section class="stage">
+    <div>
+      <div class="screen" id="screen"></div>
+      <div class="meta" id="meta"></div>
+    </div>
+    <aside class="side">
+      <div class="tabs" role="tablist">
+        <button role="tab" data-t="chat" aria-selected="true">Live chat</button>
+        <button role="tab" data-t="qa" aria-selected="false">Q&amp;A</button>
+        <button role="tab" data-t="poll" aria-selected="false">Polls</button>
+      </div>
+      <div class="feed" id="feed"></div>
+      <div class="react" id="react" hidden>
+        <button data-r="♥" aria-label="Send a heart">♥</button>
+        <button data-r="🔥" aria-label="Send fire">🔥</button>
+        <button data-r="👏" aria-label="Send applause">👏</button>
+        <button data-r="😂" aria-label="Send laughter">😂</button>
+      </div>
+      <form class="compose" id="compose">
+        <input id="say" maxlength="500" autocomplete="off" placeholder="Say something…" aria-label="Message">
+        <button class="go">Send</button>
+      </form>
+      <form class="compose col" id="newpoll" hidden>
+        <input id="pq" maxlength="140" placeholder="Poll question" aria-label="Poll question">
+        <textarea id="po" rows="3" maxlength="300" placeholder="Options, one per line (2 to 6)" aria-label="Poll options"></textarea>
+        <button class="go">Start poll</button>
+      </form>
+    </aside>
+  </section>
+
+  <section class="band">
+    <h2>Shows</h2>
+    <div class="shows" id="shows"></div>
+  </section>
+
+  <section class="band">
+    <h2 id="epsh">Episodes</h2>
+    <div class="eps" id="eps"></div>
+  </section>
+
+  <details id="host" hidden>
+    <summary>Host controls</summary>
+    <div class="forms">
+      <form id="fshow">
+        <h3>New show</h3>
+        <label>Name<input id="st" required maxlength="60" placeholder="e.g. Frame by Frame"></label>
+        <label>Tagline<input id="sg" maxlength="120" placeholder="One line about the show"></label>
+        <button class="go">Add show</button>
+      </form>
+      <form id="fep">
+        <h3>New episode</h3>
+        <label>Show<select id="es" required></select></label>
+        <label>Episode number<input id="en" type="number" min="1" value="1"></label>
+        <label>Title<input id="et" required maxlength="80"></label>
+        <label>About<textarea id="ea" rows="2" maxlength="400"></textarea></label>
+        <label>Status<select id="ez"><option value="upcoming">Upcoming</option><option value="live">Live now</option><option value="replay">Replay</option></select></label>
+        <label>Starts<input id="ed" type="datetime-local"></label>
+        <label>YouTube link (live or video)<input id="el" type="url" placeholder="https://youtube.com/live/…"></label>
+        <button class="go">Add episode</button>
+        <p class="muted" id="epmsg"></p>
+      </form>
+    </div>
+    <div class="mgr" id="mgr"></div>
+  </details>
+</main>
+
+<footer class="wrap muted">Made by the IoThinc club.</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
