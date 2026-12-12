@@ -89,6 +89,7 @@
         <label>Status<select id="ez"><option value="upcoming">Upcoming</option><option value="live">Live now</option><option value="replay">Replay</option></select></label>
         <label>Starts<input id="ed" type="datetime-local"></label>
         <label>YouTube link (live or video)<input id="el" type="url" placeholder="https://youtube.com/live/…"></label>
+        <label>Or a video hosted on this site<input id="ev" placeholder="videos/mc1.m3u8"></label>
         <button class="go">Add episode</button>
         <p class="muted" id="epmsg"></p>
       </form>
@@ -99,6 +100,7 @@
 
 <footer class="wrap muted">Made by the IoThinc club.</footer>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.15/hls.min.js"></script>
 <script type="module" src="app.js"></script>
 </body>
 </html>

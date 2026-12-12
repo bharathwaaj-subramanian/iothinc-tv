@@ -28,6 +28,17 @@ function ytId(u) {
     return id && /^[\w-]{6,20}$/.test(id) ? id : null;
   } catch (e) { return null; }
 }
+const okVideo = p => typeof p === 'string' && /^videos\/[\w.-]+\.(m3u8|mp4)$/.test(p);
+let hls = null;
+function playVideo(scr, src) {
+  if (hls) { hls.destroy(); hls = null; }
+  const v = document.createElement('video');
+  v.controls = true; v.playsInline = true; v.preload = 'metadata';
+  scr.replaceChildren(v);
+  if (src.endsWith('.m3u8') && !v.canPlayType('application/vnd.apple.mpegurl') && window.Hls && window.Hls.isSupported()) {
+    hls = new window.Hls(); hls.loadSource(src); hls.attachMedia(v);
+  } else v.src = src;
+}
 const rows = s => s.docs.map(d => ({ id: d.id, ...d.data() }));
 const ms = t => t && t.toMillis ? t.toMillis() : (t || 0);
 
@@ -176,10 +187,14 @@ function renderStage() {
   }
   const s = shows.find(x => x.id === cur.show);
   const id = ytId(cur.link);
-  const key = id && cur.status !== 'upcoming' ? id : 'poster:' + cur.id + cur.status + cur.title;
+  const own = okVideo(cur.video) && cur.status !== 'upcoming' ? cur.video : null;
+  const key = own ? 'own:' + own : id && cur.status !== 'upcoming' ? id : 'poster:' + cur.id + cur.status + cur.title;
   if (scr.dataset.v !== key) {
     scr.dataset.v = key;
-    if (id && cur.status !== 'upcoming') {
+    if (!own && hls) { hls.destroy(); hls = null; }
+    if (own) {
+      playVideo(scr, own);
+    } else if (id && cur.status !== 'upcoming') {
       scr.innerHTML = `<iframe src="https://www.youtube.com/embed/${id}?rel=0" title="${esc(cur.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
     } else {
       const btn = okLink(cur.link) ? `<a class="watch" href="${esc(cur.link)}" target="_blank" rel="noopener">Open on YouTube ↗</a>` : '';
@@ -314,11 +329,13 @@ $('#fep').addEventListener('submit', async ev => {
   const link = $('#el').value.trim();
   if (link && !okLink(link)) { msg.textContent = 'The link must start with https://'; return; }
   if (link && !ytId(link)) { msg.textContent = 'That doesn’t look like a YouTube link. It will show as a button instead of playing here.'; }
+  const video = $('#ev').value.trim();
+  if (video && !okVideo(video)) { msg.textContent = 'A site video looks like videos/name.m3u8 or videos/name.mp4'; return; }
   const d = $('#ed').value, n = Number($('#en').value) || 1;
   try {
-    await addDoc(collection(db, 'episodes'), { show, n, title, about: $('#ea').value.trim(), status: $('#ez').value, starts: d ? new Date(d).getTime() : Date.now(), link, at: Date.now() });
+    await addDoc(collection(db, 'episodes'), { show, n, title, about: $('#ea').value.trim(), status: $('#ez').value, starts: d ? new Date(d).getTime() : Date.now(), link, video, at: Date.now() });
     msg.textContent = 'Episode added.';
-    $('#et').value = ''; $('#ea').value = ''; $('#el').value = ''; $('#en').value = String(n + 1);
+    $('#et').value = ''; $('#ea').value = ''; $('#el').value = ''; $('#ev').value = ''; $('#en').value = String(n + 1);
     showSel = show; renderShows(); renderEps();
   } catch (e) { msg.textContent = 'Couldn’t add the episode.'; fail(e); }
 });
