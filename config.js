@@ -16,7 +16,8 @@ export const ALLOWED_DOMAIN = "vitstudent.ac.in";
 // These accounts see the Host controls (must match the list in firestore.rules)
 export const HOSTS = [
   "bharathwaaj.s2025@vitstudent.ac.in",
-  "bharathwaajsubramanian@gmail.com"
+  "bharathwaajsubramanian@gmail.com",
+  "dhushyanthar5@gmail.com"
 ];
 
 export const SITE_NAME = "IoThinc TV";

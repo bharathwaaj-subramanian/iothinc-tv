@@ -3,7 +3,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     // ---- Edit these two lines if needed ----
-    function isHost() { return signedIn() && request.auth.token.email in ['bharathwaaj.s2025@vitstudent.ac.in', 'bharathwaajsubramanian@gmail.com']; }
+    function isHost() { return signedIn() && request.auth.token.email in ['bharathwaaj.s2025@vitstudent.ac.in', 'bharathwaajsubramanian@gmail.com', 'dhushyanthar5@gmail.com']; }
     function inClub() { return request.auth.token.email.matches('.*@vitstudent[.]ac[.]in'); }
     // -----------------------------------------
 
