@@ -10,9 +10,6 @@ export const firebaseConfig = {
   appId: "1:224763143948:web:e08d63d01116783db60b29"
 };
 
-// Only Google accounts on this email domain can get in
-export const ALLOWED_DOMAIN = "vitstudent.ac.in";
-
 // These accounts see the Host controls (must match the list in firestore.rules)
 export const HOSTS = [
   "bharathwaaj.s2025@vitstudent.ac.in",

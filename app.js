@@ -1,4 +1,4 @@
-import { firebaseConfig, ALLOWED_DOMAIN, HOSTS, SITE_NAME } from './config.js';
+import { firebaseConfig, HOSTS, SITE_NAME } from './config.js';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getFirestore, collection, doc, addDoc, setDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy, limit, where, serverTimestamp, Timestamp, deleteField } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
@@ -76,7 +76,7 @@ function floatEmoji(e) {
 // ---------- sign in ----------
 $('#signin').onclick = async () => {
   const p = new GoogleAuthProvider();
-  p.setCustomParameters({ hd: ALLOWED_DOMAIN, prompt: 'select_account' });
+  p.setCustomParameters({ prompt: 'select_account' });
   try { await signInWithPopup(auth, p); }
   catch (e) { $('#gatemsg').textContent = 'Sign-in didn’t finish. Allow pop-ups for this site and try again.'; }
 };
@@ -86,13 +86,13 @@ onAuthStateChanged(auth, u => {
   stopAll();
   const email = (u && u.email || '').toLowerCase();
   const host = HOSTS.map(h => h.toLowerCase()).includes(email);
-  const member = u && u.emailVerified && (email.endsWith('@' + ALLOWED_DOMAIN) || host);
+  const member = !!(u && u.emailVerified);
   $('#signout').hidden = !u;
   $('#who').hidden = !u;
   $('#who').textContent = u ? (u.displayName || email) : '';
   if (!member) {
     $('#gate').hidden = false; $('#app').hidden = true;
-    $('#gatemsg').textContent = u ? `That account isn’t a club account. Sign out and use your @${ALLOWED_DOMAIN} account.` : '';
+    $('#gatemsg').textContent = u ? 'That account’s email isn’t verified. Sign out and try another Google account.' : '';
     me = null; return;
   }
   me = u.uid; myName = u.displayName || email.split('@')[0]; admin = host;

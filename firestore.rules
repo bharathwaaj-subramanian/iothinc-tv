@@ -2,13 +2,12 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // ---- Edit these two lines if needed ----
+    // ---- Edit this line to change who can host ----
     function isHost() { return signedIn() && request.auth.token.email in ['bharathwaaj.s2025@vitstudent.ac.in', 'bharathwaajsubramanian@gmail.com', 'dhushyanthar5@gmail.com']; }
-    function inClub() { return request.auth.token.email.matches('.*@vitstudent[.]ac[.]in'); }
     // -----------------------------------------
 
     function signedIn() { return request.auth != null; }
-    function isMember() { return signedIn() && request.auth.token.email_verified == true && (inClub() || isHost()); }
+    function isMember() { return signedIn() && request.auth.token.email_verified == true; }
     function mine() { return request.resource.data.uid == request.auth.uid; }
     function okText(n) { return request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= n; }
     function okName() { return request.resource.data.name is string && request.resource.data.name.size() <= 80; }
