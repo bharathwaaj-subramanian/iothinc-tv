@@ -41,6 +41,15 @@ function playVideo(scr, src) {
 }
 const rows = s => s.docs.map(d => ({ id: d.id, ...d.data() }));
 const ms = t => t && t.toMillis ? t.toMillis() : (t || 0);
+function ago(t) {
+  if (!t) return 'just now';
+  const s = Math.max(0, (Date.now() - t) / 1000);
+  if (s < 60) return 'just now';
+  if (s < 3600) return Math.floor(s / 60) + 'm ago';
+  if (s < 86400) return Math.floor(s / 3600) + 'h ago';
+  if (s < 86400 * 30) return Math.floor(s / 86400) + 'd ago';
+  return new Date(t).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' });
+}
 
 $('#sitename').textContent = SITE_NAME;
 document.title = SITE_NAME;
@@ -146,7 +155,7 @@ function subscribeEp() {
   const id = cur.id, base = ['episodes', id];
   const live = fn => s => { if (cur && cur.id === id) fn(s); };
   epOffs.push(onSnapshot(query(collection(db, ...base, 'chat'), orderBy('at', 'desc'), limit(150)),
-    live(s => { msgs = rows(s).reverse(); if (tab === 'chat') renderSide(); }), fail));
+    live(s => { msgs = rows(s); if (tab === 'chat') renderSide(); }), fail));
   epOffs.push(onSnapshot(query(collection(db, ...base, 'qa'), orderBy('at'), limit(300)),
     live(s => { qs = rows(s); if (tab === 'qa') renderSide(); }), fail));
   epOffs.push(onSnapshot(query(collection(db, ...base, 'polls'), orderBy('at'), limit(50)),
@@ -222,15 +231,13 @@ function renderSide() {
   $('#compose').hidden = !cur || tab === 'poll';
   $('#react').hidden = !cur || tab !== 'chat';
   $('#newpoll').hidden = !(cur && tab === 'poll' && admin);
-  $('#say').placeholder = tab === 'qa' ? 'Ask the host a question…' : 'Say something…';
+  $('#say').placeholder = tab === 'qa' ? 'Ask the host a question…' : 'Add a comment…';
   if (!cur) { feed.innerHTML = '<p class="empty">Pick an episode to join the conversation.</p>'; return; }
   const epPath = 'episodes/' + cur.id;
 
   if (tab === 'chat') {
-    const atBottom = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 60;
-    feed.innerHTML = msgs.length ? msgs.map(m => `<div class="msg"><b>${esc(m.uid === me ? 'You' : m.name)}</b>${esc(m.text)}${admin ? `<button class="x" data-del="${epPath}/chat/${esc(m.id)}" aria-label="Delete message">✕</button>` : ''}</div>`).join('')
-      : '<p class="empty">No messages yet. Say hi!</p>';
-    if (atBottom) feed.scrollTop = feed.scrollHeight;
+    feed.innerHTML = msgs.length ? msgs.map(m => `<div class="cmt"><div class="cmt-h"><b>${esc(m.uid === me ? 'You' : m.name)}</b><span class="muted">${esc(ago(ms(m.at)))}</span>${admin ? `<button class="x" data-del="${epPath}/chat/${esc(m.id)}" aria-label="Delete comment">✕</button>` : ''}</div><p>${esc(m.text)}</p></div>`).join('')
+      : '<p class="empty">No comments yet. Be the first!</p>';
   } else if (tab === 'qa') {
     const ups = q => count('up', q.id);
     const list = [...qs].sort((a, b) => (a.done - b.done) || (ups(b) - ups(a)) || (ms(a.at) - ms(b.at)));
